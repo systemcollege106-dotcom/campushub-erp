@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
 
+const STAFF_SECRET_CODE = 'SIRT2026'; // Aap is code ko kabhi bhi badal sakte hain
+
 export default function AuthScreen({ onAuthSuccess }) {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
@@ -8,6 +10,7 @@ export default function AuthScreen({ onAuthSuccess }) {
   const [fullName, setFullName] = useState('');
   const [collegeId, setCollegeId] = useState('');
   const [role, setRole] = useState('student');
+  const [staffCode, setStaffCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -32,6 +35,10 @@ export default function AuthScreen({ onAuthSuccess }) {
 
         onAuthSuccess(data.user, profile || { role: 'student', full_name: email.split('@')[0] });
       } else {
+        if (role !== 'student' && staffCode.trim() !== STAFF_SECRET_CODE) {
+          throw new Error('Invalid Staff Access Code. Contact SIRT Admin.');
+        }
+
         const { data, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
@@ -142,6 +149,22 @@ export default function AuthScreen({ onAuthSuccess }) {
                   <option value="warden">Hostel Warden</option>
                 </select>
               </div>
+
+              {role !== 'student' && (
+                <div>
+                  <label className="block text-xs text-amber-400 mb-1">
+                    Staff Access Code (Required for {role.toUpperCase()})
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={staffCode}
+                    onChange={(e) => setStaffCode(e.target.value)}
+                    placeholder="Enter SIRT Staff Code"
+                    className="w-full px-3 py-2.5 bg-slate-800 border border-amber-500/50 rounded-lg text-sm focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+              )}
             </>
           )}
 
