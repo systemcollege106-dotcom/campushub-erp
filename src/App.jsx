@@ -57,6 +57,8 @@ export default function App() {
 
     async function fetchProfile(user) {
       if (!user) {
+        
+        
         if (mounted) {
           setProfile(null);
           setAuthLoading(false);
@@ -69,17 +71,23 @@ export default function App() {
         .eq('id', user.id)
         .single();
 
-      if (mounted) {
+
+
+      
+            if (mounted) {
         setProfile(
           data || {
-            role: 'student',
-            full_name: user.email?.split('@')[0] || 'SIRT User',
+            role: user.user_metadata?.role || 'student',
+            full_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'SIRT User',
             email: user.email,
-            college_id: '0133CS231001',
+            college_id: user.user_metadata?.college_id || '0133CS231001',
           }
         );
         setAuthLoading(false);
-      }
+            }
+      
+
+      
     }
 
     supabase.auth.getSession().then(({ data: { session: currentSession } }) => {
