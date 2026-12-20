@@ -21,10 +21,23 @@ export default function AuthScreen({ onAuthSuccess }) {
 
     try {
       if (isLogin) {
-        const { data, error: signInError } = await supabase.auth.signInWithPassword({
+
+        
+         const { data, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
+          options: {
+            data: {
+              full_name: fullName,
+              role: role,
+              college_id: collegeId,
+            },
+          },
         });
+        
+
+
+        
         if (signInError) throw signInError;
 
         const { data: profile } = await supabase
